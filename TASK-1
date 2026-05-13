@@ -1,0 +1,44 @@
+from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
+import textwrap
+model_name = "sshleifer/distilbart-cnn-12-6"
+tokenizer = AutoTokenizer.from_pretrained(model_name)
+model = AutoModelForSeq2SeqLM.from_pretrained(model_name)
+
+def summarize_article(text):
+    inputs = tokenizer([text], max_length=1024, return_tensors='pt', truncation=True)
+
+    summary_ids = model.generate(
+        inputs['input_ids'],
+        num_beams=4,
+        max_length=180,
+        min_length=60,
+        early_stopping=True
+)
+
+    return tokenizer.decode(summary_ids[0], skip_special_tokens=True)
+
+if __name__ == "__main__":
+    article = """
+   Cloud computing is a technology that allows users to access computing
+    services such as storage, servers, databases, networking, and software
+    through the internet instead of using local computers or physical hardware.
+    It provides flexibility, scalability, and cost efficiency for businesses
+    and individuals. Popular cloud service models include Infrastructure as a
+    Service (IaaS), Platform as a Service (PaaS), and Software as a Service
+    (SaaS). Cloud computing is widely used for data backup, web hosting,
+    application development, online collaboration, and big data analysis.
+    Companies like Amazon Web Services, Microsoft Azure, and Google Cloud
+    provide cloud platforms for users around the world. Despite its advantages,
+    cloud computing also faces challenges such as security, privacy, and
+    internet dependency.
+    """
+
+    print("\n ===ORIGINAL TEXT===\n")
+    print(article)
+
+    #  summary
+    summary = summarize_article(article)
+    formatted_summary = textwrap.fill(summary, width=70)
+
+    print("\n ===SUMMARY===\n")
+    print(formatted_summary)
